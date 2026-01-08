@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useCallback, useMemo, useState } from "react";
 import NetworkGraph from "./NetworkGraph";
 import ArtistDetailPanel from "./ArtistDetailPanel";
 import { useApi } from "../hooks/useApi";
@@ -8,13 +8,15 @@ const norm = (s) => String(s || "").trim().toLowerCase();
 export default function Dashboard() {
   const [selectedArtistId, setSelectedArtistId] = useState("");
   const [search, setSearch] = useState("");
+  const [resetViewSignal, setResetViewSignal] = useState(0);
+
   const { meta, graphRes, loading, error, urls } = useApi();
 
-  const onPickArtist = (id) => {
+  // ★重要: 関数参照を固定（これが無いと検索入力のたびにグラフが再初期化されがち）
+  const onPickArtist = useCallback((id) => {
     setSelectedArtistId(id);
-  };
+  }, []);
 
-  // 検索候補（最大20件）
   const candidates = useMemo(() => {
     const q = norm(search);
     if (!q) return [];
@@ -24,12 +26,18 @@ export default function Dashboard() {
     return hits.slice(0, 20);
   }, [graphRes, search]);
 
+  const clearSearch = () => {
+    setSearch("");
+    setSelectedArtistId("");
+    setResetViewSignal((n) => n + 1);
+  };
+
   return (
     <div style={{ maxWidth: 1400, margin: "20px auto", padding: "0 16px", fontFamily: "system-ui, -apple-system, Segoe UI, Roboto" }}>
       <header style={{ display: "flex", justifyContent: "space-between", alignItems: "end", gap: 16, flexWrap: "wrap" }}>
         <div>
           <h1 style={{ margin: 0, fontSize: 40 }}>Japanese Music Visual Atlas</h1>
-          <div style={{ marginTop: 6, color: "#444" }}>Wikidata → 自作API → ネットワーク（フィルタ無し）</div>
+          <div style={{ marginTop: 6, color: "#444" }}>Wikidata → 自作API → ネットワーク</div>
         </div>
         <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
           {loading ? (
@@ -41,7 +49,6 @@ export default function Dashboard() {
         </div>
       </header>
 
-      {/* stats + search */}
       <div style={{ marginTop: 12, border: "1px solid #eee", borderRadius: 12, padding: 12, display: "grid", gridTemplateColumns: "1fr 520px", gap: 12, alignItems: "start" }}>
         <div style={{ display: "flex", gap: 18, flexWrap: "wrap", alignItems: "center" }}>
           <div style={{ fontWeight: 900 }}>stats</div>
@@ -57,7 +64,6 @@ export default function Dashboard() {
           </div>
         </div>
 
-        {/* 検索 */}
         <div style={{ borderLeft: "1px solid #eee", paddingLeft: 12 }}>
           <div style={{ fontWeight: 900, marginBottom: 6 }}>artist search</div>
           <div style={{ display: "flex", gap: 8 }}>
@@ -67,7 +73,11 @@ export default function Dashboard() {
               placeholder="アーティスト名で検索（例: YOASOBI）"
               style={{ width: "100%", padding: "8px 10px", borderRadius: 10, border: "1px solid #ccc" }}
             />
-            <button type="button" onClick={() => setSearch("")} style={{ padding: "8px 10px", borderRadius: 10, border: "1px solid #ccc", background: "#fff" }}>
+            <button
+              type="button"
+              onClick={clearSearch}
+              style={{ padding: "8px 10px", borderRadius: 10, border: "1px solid #ccc", background: "#fff" }}
+            >
               クリア
             </button>
           </div>
@@ -108,7 +118,6 @@ export default function Dashboard() {
         </div>
       </div>
 
-      {/* main */}
       <div style={{ display: "grid", gridTemplateColumns: "1fr 380px", gap: 14, alignItems: "start", marginTop: 14 }}>
         <section style={{ border: "1px solid #ddd", borderRadius: 12, padding: 12 }}>
           <div>
@@ -125,6 +134,7 @@ export default function Dashboard() {
             height={720}
             searchQuery={search}
             selectedArtistId={selectedArtistId}
+            resetViewSignal={resetViewSignal}
           />
         </section>
 
