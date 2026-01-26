@@ -1,4 +1,3 @@
-// src/hooks/useApi.js
 import { useEffect, useMemo, useState } from "react";
 
 const API_BASE = "/api";
@@ -25,9 +24,9 @@ export function useApi() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-  // ★ここでノード上限（重ければ下げる）
+  // ★ノード上限（重ければ下げる）
   const graphQuery = useMemo(() => {
-    return { limit: 1000, includeGroups: 1 };
+    return { limit: 1200, includeGroups: 1 };
   }, []);
 
   useEffect(() => {

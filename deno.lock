@@ -11,11 +11,12 @@
   "workspace": {
     "packageJson": {
       "dependencies": [
-        "npm:@vitejs/plugin-react@^5.0.3",
-        "npm:netlify-cli@^23.13.3",
-        "npm:react-dom@^19.1.1",
-        "npm:react@^19.1.1",
-        "npm:vite@^7.1.7"
+        "npm:@vitejs/plugin-react@^4.3.1",
+        "npm:d3@^7.9.0",
+        "npm:netlify-cli@17",
+        "npm:react-dom@^18.3.1",
+        "npm:react@^18.3.1",
+        "npm:vite@^5.4.0"
       ]
     }
   }

@@ -1,4 +1,3 @@
-// netlify/functions/api.mjs
 import fs from "node:fs";
 import path from "node:path";
 
@@ -57,9 +56,8 @@ const computeMeta = (ds) => {
   };
 };
 
-// でかすぎるとD3が辛いので、artistを先にlimitして、そこに紐づくgroupだけ拾う
 const buildGraphAll = (ds, q) => {
-  const limit = toInt(q.limit, 800); // ★デフォを増やしてOK
+  const limit = toInt(q.limit, 800);
   const includeGroups = (q.includeGroups ?? "1") !== "0";
 
   const artistsAll = ds.artists || [];

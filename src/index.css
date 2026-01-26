@@ -1,14 +1,8 @@
-html, body, #content {
+html, body, #root {
   height: 100%;
   margin: 0;
-  padding: 0;
-}
-
-* {
-  box-sizing: border-box;
 }
 
 body {
-  overflow: hidden;
-  background: #0b0f19; /* 白い余白対策（保険） */
+  background: #0b0f19;
 }
